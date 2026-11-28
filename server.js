@@ -1,9 +1,17 @@
-var express = require("express");
-var cors = require("cors");
+const express = require("express");
+const cors = require("cors");
+const path = require("path");
 
-var app = express();
+const app = express();
 
+app.use(express.json());
 app.use(cors());
+
+//Loger: print every request, then pass it
+app.use(function(req, res, next) {
+    console.log(new Date().toISOString() + " " + req.method + " " + req.url);
+    next();
+}); 
 
 var lessons = [
     {
@@ -98,11 +106,13 @@ var lessons = [
     }
 ];
 
-app.use(function(request, response) {
-    console.log("In comes a request to: " + request.url);
-    response.json(lessons);
+// GET /lessons - return all lessons as JSON
+app.get("/lessons", function(req, res) {
+    res.json(lessons);
 });
 
-app.listen(3000, function() {
-    console.log("App started on port 3000");
+// Render chooses the port, so use theirs if it exists
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, function() {
+    console.log("App started on port " + PORT);
 });

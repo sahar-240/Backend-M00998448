@@ -48,6 +48,25 @@ app.post("/orders", async function(req, res) {
     }
 });
 
+// PUT /lessons/:id - update any attribute(s) of one lesson
+app.put("/lessons/:id", async function(req, res) {
+    try {
+        const id = new ObjectId(req.params.id);
+        const result = await db.collection("lessons").updateOne(
+            { _id: id },
+            { $set: req.body }
+        );
+
+        if (result.matchedCount === 0) {
+            return res.status(404).json({ error: "Lesson not found" });
+        }
+
+        res.json({ message: "Lesson updated" });
+    } catch (err) {
+        res.status(500).json({ error: "Could not update lesson" });
+    }
+});
+
 
 // Connect to the database first, then start the server
 async function startServer() {

@@ -37,6 +37,18 @@ app.get("/lessons", async function(req, res) {
     }
 });
 
+// POST /orders - save a new order to the "orders" collection
+app.post("/orders", async function(req, res) {
+    try {
+        const order = req.body;
+        const result = await db.collection("orders").insertOne(order);
+        res.status(201).json({ message: "Order saved", orderId: result.insertedId });
+    } catch (err) {
+        res.status(500).json({ error: "Could not save order" });
+    }
+});
+
+
 // Connect to the database first, then start the server
 async function startServer() {
     await client.connect();

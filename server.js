@@ -7,11 +7,19 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-//Loger: print every request, then pass it
+//Logger: print every request, then pass it
 app.use(function(req, res, next) {
     console.log(new Date().toISOString() + " " + req.method + " " + req.url);
     next();
 }); 
+
+// Static file middleware: send lesson images from the "images" folder
+app.use("/images", express.static(path.join(__dirname, "images")));
+
+// If the image wasn't found above, send an error message instead
+app.use("/images", function(req, res) {
+    res.status(404).send("Image not found");
+});
 
 var lessons = [
     {

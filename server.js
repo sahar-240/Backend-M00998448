@@ -133,6 +133,37 @@ app.get("/search", async function(req, res) {
     }
 });
 
+// GET /teachers - list all teachers
+app.get("/teachers", async function(req, res) {
+    try {
+        const teachers = await db.collection("teachers").find({}).toArray();
+        res.json(teachers);
+    } catch (err) {
+        res.status(500).json({ error: "Could not fetch teachers" });
+    }
+});
+
+// GET /teachers/:id/lessons - all lessons taught by one teacher
+app.get("/teachers/:id/lessons", async function(req, res) {
+    try {
+        const teacher = await db.collection("teachers")
+            .findOne({ _id: new ObjectId(req.params.id) });
+
+        if (!teacher) {
+            return res.status(404).json({ error: "Teacher not found" });
+        }
+
+        const ids = teacher.lessonIDs.map(id => new ObjectId(id));
+        const lessons = await db.collection("lessons")
+            .find({ _id: { $in: ids } })
+            .toArray();
+
+        res.json(lessons);
+    } catch (err) {
+        res.status(500).json({ error: "Could not fetch teacher's lessons" });
+    }
+});
+
 
 // Connect to the database first, then start the server
 async function startServer() {

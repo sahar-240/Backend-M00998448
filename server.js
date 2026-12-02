@@ -93,6 +93,46 @@ app.get("/enrolment/:lessonid", async function(req, res) {
     }
 });
 
+// GET /search?q=... - search all lesson fields at once
+app.get("/search", async function(req, res) {
+    try {
+        const q = (req.query.q || "").trim();
+
+        // Escape special regex characters so the text is searched literally
+        const safe = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(safe, "i");
+
+        const results = await db.collection("lessons").find({
+            $or: [
+                { topic: regex },
+                { location: regex },
+                {
+                    $expr: {
+                        $regexMatch: {
+                            input: { $toString: "$price" },
+                            regex: safe,
+                            options: "i"
+                        }
+                    }
+                },
+                {
+                    $expr: {
+                        $regexMatch: {
+                            input: { $toString: "$space" },
+                            regex: safe,
+                            options: "i"
+                        }
+                    }
+                }
+            ]
+        }).toArray();
+
+        res.json(results);
+    } catch (err) {
+        res.status(500).json({ error: "Search failed" });
+    }
+});
+
 
 // Connect to the database first, then start the server
 async function startServer() {

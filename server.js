@@ -67,6 +67,32 @@ app.put("/lessons/:id", async function(req, res) {
     }
 });
 
+// GET /enrolment/:lessonid - total spaces bought for one lesson
+app.get("/enrolment/:lessonid", async function(req, res) {
+    try {
+        const lessonId = req.params.lessonid;
+
+        // Find every order that includes this lesson
+        const orders = await db.collection("orders")
+            .find({ "lessons.lessonID": lessonId })
+            .toArray();
+
+        // Add up the spaces bought for this lesson in each order
+        let total = 0;
+        orders.forEach(function(order) {
+            order.lessons.forEach(function(item) {
+                if (item.lessonID === lessonId) {
+                    total += item.spaces;
+                }
+            });
+        });
+
+        res.json({ lessonID: lessonId, enrolment: total });
+    } catch (err) {
+        res.status(500).json({ error: "Could not get enrolment" });
+    }
+});
+
 
 // Connect to the database first, then start the server
 async function startServer() {

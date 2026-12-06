@@ -46,7 +46,7 @@ Collections: lessons, orders, teachers (exported copies are in the submission).
 
 # Running the back-end locally
 1) npm install
-2) create a env. file containing MONGO_URI=<your Atlas connection string>
+2) create a .env file containing MONGO_URI=<your Atlas connection string>
 3) npm run dev
 
 

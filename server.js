@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 // ===================================================================
 // server.js - Express back-end for AfterSchool+
 // Talks to MongoDB Atlas (native driver) and is hosted on Render.
